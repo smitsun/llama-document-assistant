@@ -4,18 +4,15 @@ from dotenv import load_dotenv
 from openai import OpenAI
 from colorama import init, Fore, Style
 
-# Initialize colorama for colored terminal output
 init(autoreset=True)
 
 def main():
-    # Load environment variables from .env file
     load_dotenv()
 
     api_key = os.getenv("LLAMA_API_KEY")
     base_url = os.getenv("LLAMA_BASE_URL")
     model_name = os.getenv("LLAMA_MODEL", "llama-3.1-8b-instant")
 
-    # Check if user has set the API key
     if not api_key or api_key == "your_api_key_here":
         print(f"\n{Fore.RED}{Style.BRIGHT}[ERROR] API Key is missing!")
         print(f"{Fore.YELLOW}Please open the {Fore.CYAN}.env{Fore.YELLOW} file in this directory and replace:")
@@ -43,14 +40,12 @@ def main():
         print(f"{Fore.RED}Failed to initialize client: {e}")
         sys.exit(1)
 
-    # Maintain conversation history
     messages = [
         {"role": "system", "content": "You are a helpful, concise AI assistant powered by Llama."}
     ]
 
     while True:
         try:
-            # Get user input
             user_input = input(f"\n{Fore.BLUE}{Style.BRIGHT}You: {Fore.WHITE}")
             if user_input.strip().lower() in ["exit", "quit"]:
                 print(f"{Fore.YELLOW}\nGoodbye!")
@@ -59,7 +54,6 @@ def main():
             if not user_input.strip():
                 continue
 
-            # Append user message to history
             messages.append({"role": "user", "content": user_input})
 
             print(f"{Fore.GREEN}{Style.BRIGHT}Llama: {Fore.WHITE}", end="", flush=True)
@@ -80,7 +74,6 @@ def main():
 
             print() # Print newline after streaming completes
 
-            # Append assistant response to history
             messages.append({"role": "assistant", "content": full_response})
 
         except KeyboardInterrupt:

@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Advanced internal AI assistant for Acme Corporation employees, powered by Meta Llama with PDF RAG and voice TTS.">
-    <title>AcmeCorp AI Assistant</title>
+    <meta name="description" content="Ask questions about PDFs and text files using Llama.">
+    <title>Llama Document Assistant</title>
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -571,14 +571,14 @@
 
     <div class="app-container">
         
-        <!-- Sidebar containing Document RAG Management -->
+        <!-- Documents sidebar -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <h2>AcmeCorp RAG Portal</h2>
+                <h2>Documents</h2>
                 <span class="doc-badge">Meta Llama</span>
             </div>
             
-            <!-- Standard view: Files List & Drag-and-drop -->
+            <!-- File list and upload -->
             <div class="sidebar-content" id="sidebar-main-view">
                 <div>
                     <h3 class="section-title">Upload Documents</h3>
@@ -586,14 +586,14 @@
                         <svg viewBox="0 0 24 24">
                             <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
                         </svg>
-                        <span>Click or Drag File Here</span>
-                        <p>Supports .txt, .pdf</p>
+                        <span>Choose or drop a file</span>
+                        <p>PDF or TXT</p>
                         <input type="file" id="file-input" style="display: none;" accept=".txt,.pdf" onchange="handleFileSelect(event)">
                     </div>
                 </div>
 
                 <div style="flex: 1; display: flex; flex-direction: column; min-height: 0;">
-                    <h3 class="section-title">Knowledge Base Files</h3>
+                    <h3 class="section-title">Uploaded files</h3>
                     <div class="files-list-container" id="files-list" style="overflow-y: auto; flex: 1;">
                         <!-- Dynamically filled with file items -->
                     </div>
@@ -623,7 +623,7 @@
             <!-- Header bar -->
             <header class="chat-header">
                 <div class="header-title-container">
-                    <h1>Enterprise Document Assistant</h1>
+                    <h1>Llama Document Assistant</h1>
                     <div class="status-dot-container">
                         <div class="status-dot"></div>
                         <span class="status-text">Llama Active</span>
@@ -636,8 +636,7 @@
                 <!-- Initial greeting -->
                 <div class="message-row assistant">
                     <div class="message-bubble">
-                        <p>Welcome! I am your <strong>Llama RAG Assistant</strong>.</p>
-                        <p>Upload your own <strong>PDF</strong> or <strong>TXT</strong> files in the sidebar, and I will search through them to answer your questions accurately.</p>
+                        <p>Upload a PDF or text file, then ask a question about it.</p>
                         <button class="btn-speak" title="Speak Response" onclick="toggleSpeak(this)">
                             <svg viewBox="0 0 24 24">
                                 <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
@@ -651,7 +650,7 @@
             <footer class="input-outer-container">
                 <form id="chat-form" onsubmit="sendMessage(event)">
                     <div class="input-inner-container">
-                        <input type="text" id="chat-input-text" autocomplete="off" placeholder="Ask a question about your documents..." required>
+                        <input type="text" id="chat-input-text" autocomplete="off" placeholder="Ask about your documents" required>
                         <button type="submit" id="btn-send-message" aria-label="Send message">
                             <svg viewBox="0 0 24 24">
                                 <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
@@ -938,7 +937,7 @@
 
             } catch (error) {
                 console.error(error);
-                bubbleEl.innerHTML = `<span style="color: #EF4444; font-weight: 500;">[Error]: Failed to receive response from Llama server.</span>`;
+                bubbleEl.innerHTML = `<span style="color: #EF4444; font-weight: 500;">[Error]: Could not get a response from Llama.</span>`;
             } finally {
                 chatInput.disabled = false;
                 chatInput.focus();
