@@ -1,22 +1,22 @@
-# My Llama Chatbot App
+# Llama Document Assistant
 
-A simple command-line chatbot built with Meta's Llama models using a cloud API provider (like Groq or Together AI).
+A Flask app for asking questions about uploaded PDFs and text files. It ranks passages with TF-IDF and streams Llama's answers.
 
-## Setup Instructions
+## Run locally
 
-### 1. Configure the environment
-1. In the root directory, open the `.env` file.
-2. Replace `your_api_key_here` with your actual API key.
-   * **Groq API Key**: Get a free one at [console.groq.com](https://console.groq.com/).
-   * **Together AI Key**: Get one at [api.together.xyz](https://api.together.xyz/).
+Create a git-ignored `.env` with your provider's OpenAI-compatible endpoint, key, and model.
 
-### 2. Run the application
-Run the following command in your terminal:
-```bash
-.venv\Scripts\python app.py
-```
+~~~dotenv
+LLAMA_API_KEY=your_api_key_here
+LLAMA_BASE_URL=https://your-provider.example/v1
+LLAMA_MODEL=your_provider_model_name
+~~~
 
-### 3. Customize the model or provider
-If you are using Together AI or another provider, edit the `.env` file:
-* **`LLAMA_BASE_URL`**: Set to your provider's OpenAI-compatible endpoint.
-* **`LLAMA_MODEL`**: Set to the specific model identifier (e.g., `meta-llama/Llama-3.3-70B-Instruct-Turbo`).
+~~~sh
+python -m pip install -r requirements.txt
+python app_web.py
+~~~
+
+Open [localhost:5000](http://localhost:5000) and upload a TXT or text-based PDF. Scanned PDFs need OCR first.
+
+`rag_helper.py` handles document retrieval. The command-line examples in `app.py` and `app_doc.py` also require `colorama`.

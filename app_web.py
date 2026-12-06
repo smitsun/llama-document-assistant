@@ -7,7 +7,6 @@ from dotenv import load_dotenv
 from openai import OpenAI
 import rag_helper
 
-# Load configuration
 load_dotenv()
 
 api_key = os.getenv("LLAMA_API_KEY")
@@ -18,15 +17,13 @@ if not api_key or api_key == "your_api_key_here":
     print("[ERROR] API Key is missing in .env! Please set it before running the web app.")
     sys.exit(1)
 
-# Initialize Flask app
 app = Flask(__name__)
 
-# Configure uploads folder
 UPLOAD_FOLDER = "uploads"
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-# Copy knowledge.txt into uploads if it exists to preserve the sample facts
+# Seed the upload folder with the demo file.
 if os.path.exists("knowledge.txt") and not os.path.exists(os.path.join(UPLOAD_FOLDER, "knowledge.txt")):
     shutil.copy("knowledge.txt", os.path.join(UPLOAD_FOLDER, "knowledge.txt"))
 
@@ -60,7 +57,7 @@ def list_files():
 @app.route("/api/files/<filename>/content", methods=["GET"])
 def get_file_content(filename):
     """Retrieve content of a specific file."""
-    # Ensure file is inside the upload folder (security sanitization)
+    # Normalize the requested filename before resolving it.
     filename = secure_filename(filename)
     path = os.path.join(UPLOAD_FOLDER, filename)
     if not os.path.exists(path):
@@ -116,7 +113,6 @@ def chat():
     if not messages:
         return jsonify({"error": "No messages found"}), 400
 
-    # Get last user query to search RAG index
     last_user_msg = next((msg for msg in reversed(messages) if msg.get("role") == "user"), None)
     query = last_user_msg["content"] if last_user_msg else ""
 
@@ -124,7 +120,6 @@ def chat():
     chunks = rag_helper.retrieve_relevant_chunks(query, uploads_dir=UPLOAD_FOLDER, top_n=5)
     
     if chunks:
-        # Build prompt context
         context_str = "\n\n".join([f"--- FROM FILE: {c['source']} ---\n{c['content']}" for c in chunks])
         system_instruction = (
             "You are a helpful, professional AI assistant.\n"
@@ -143,7 +138,7 @@ def chat():
             "files in the sidebar to get started."
         )
 
-    # Rebuild message thread ensuring system prompt is at the top
+    # Keep the document context in the first message.
     cleaned_messages = [msg for msg in messages if msg.get("role") != "system"]
     cleaned_messages.insert(0, {"role": "system", "content": system_instruction})
 

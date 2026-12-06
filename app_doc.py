@@ -4,7 +4,6 @@ from dotenv import load_dotenv
 from openai import OpenAI
 from colorama import init, Fore, Style
 
-# Initialize colorama for colored terminal output
 init(autoreset=True)
 
 def main():
@@ -14,12 +13,10 @@ def main():
     base_url = os.getenv("LLAMA_BASE_URL")
     model_name = os.getenv("LLAMA_MODEL", "llama-3.1-8b-instant")
 
-    # Verify API key
     if not api_key or api_key == "your_api_key_here":
         print(f"\n{Fore.RED}{Style.BRIGHT}[ERROR] API Key is missing in .env!")
         sys.exit(1)
 
-    # Read the knowledge base file
     knowledge_file_path = "knowledge.txt"
     if not os.path.exists(knowledge_file_path):
         print(f"\n{Fore.RED}{Style.BRIGHT}[ERROR] {knowledge_file_path} not found!")
@@ -39,7 +36,6 @@ def main():
     print(f"{Fore.GREEN}Loaded {len(knowledge_content)} characters of custom knowledge.")
     print(f"{Fore.YELLOW}Ask anything about the document or type 'exit' to quit.\n")
 
-    # Initialize client
     try:
         client = OpenAI(api_key=api_key, base_url=base_url)
     except Exception as e:

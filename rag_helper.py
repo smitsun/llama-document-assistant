@@ -29,7 +29,6 @@ def extract_text_from_file(file_path):
 
 def chunk_text(text, filename, chunk_size=800, overlap=150):
     """Split text into overlapping chunks of clean characters."""
-    # Clean multiple spaces/newlines
     text = re.sub(r"\s+", " ", text).strip()
     if not text:
         return []
@@ -55,7 +54,6 @@ def retrieve_relevant_chunks(query, uploads_dir="uploads", top_n=5):
     if not os.path.exists(uploads_dir):
         return []
     
-    # 1. Load and chunk all files
     all_chunks = []
     for filename in os.listdir(uploads_dir):
         file_path = os.path.join(uploads_dir, filename)
@@ -67,13 +65,11 @@ def retrieve_relevant_chunks(query, uploads_dir="uploads", top_n=5):
     if not all_chunks:
         return []
         
-    # 2. Tokenize query
     query_tokens = tokenize(query)
     if not query_tokens:
         # Fallback to first N chunks if no query words
         return all_chunks[:top_n]
         
-    # 3. Simple TF-IDF Implementation
     N = len(all_chunks)
     
     # Count how many chunks contain each query token
@@ -82,14 +78,12 @@ def retrieve_relevant_chunks(query, uploads_dir="uploads", top_n=5):
         count = sum(1 for chunk in all_chunks if token in tokenize(chunk["content"]))
         df[token] = count
         
-    # Calculate IDF for each query token
     idf = {}
     for token in query_tokens:
         df_val = df.get(token, 0)
         # Smoothed IDF: log((N - df + 0.5) / (df + 0.5) + 1.0)
         idf[token] = math.log((N - df_val + 0.5) / (df_val + 0.5) + 1.0)
         
-    # Score each chunk
     scored_chunks = []
     for chunk in all_chunks:
         chunk_tokens = tokenize(chunk["content"])
@@ -102,10 +96,8 @@ def retrieve_relevant_chunks(query, uploads_dir="uploads", top_n=5):
                 score += tf_weight * idf[token]
         scored_chunks.append((score, chunk))
         
-    # Sort by score descending
     scored_chunks.sort(key=lambda x: x[0], reverse=True)
     
-    # Filter for chunks that have a non-zero matching score
     matched = [chunk for score, chunk in scored_chunks if score > 0]
     if matched:
         return matched[:top_n]
